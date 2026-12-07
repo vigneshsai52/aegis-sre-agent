@@ -15,7 +15,8 @@ from github_pr import open_verified_pull_request
 load_dotenv()
 init_db()
 
-app = FastAPI(title="AegisSRE — Autonomous Self-Healing CI & PR Control Plane")`napp.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app = FastAPI(title="AegisSRE — Autonomous Self-Healing CI & PR Control Plane")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 BENCHMARK_CATALOG = {
     "broken_service_01": {
