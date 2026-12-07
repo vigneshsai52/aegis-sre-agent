@@ -1,4 +1,4 @@
-name: CI with Autonomous AI SRE Self-Healing
+﻿name: CI with Autonomous AI SRE Self-Healing
 
 on:
   push:
@@ -27,9 +27,9 @@ jobs:
         run: pytest -v
 
       - name: Trigger AI SRE Self-Healing Agent on Failure
-        if: failure() && github.event_name == 'push'
+        if: failure() && github.event_name == 'push' && vars.ENABLE_WEBHOOK_HEAL == 'true'
         run: |
-          curl -X POST "${{ secrets.SRE_AGENT_WEBHOOK_URL }}/api/webhook/ci-failure" \
+          curl -fsSL -X POST "${{ secrets.SRE_AGENT_WEBHOOK_URL }}/api/webhook/ci-failure" \
             -H "Content-Type: application/json" \
             -H "X-SRE-Secret: ${{ secrets.SRE_WEBHOOK_SECRET }}" \
             -d '{
