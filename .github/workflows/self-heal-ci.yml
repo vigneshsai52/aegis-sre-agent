@@ -1,0 +1,39 @@
+name: CI with Autonomous AI SRE Self-Healing
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-self-heal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install pytest
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Run Test Suite
+        id: run_tests
+        run: pytest -v
+
+      - name: Trigger AI SRE Self-Healing Agent on Failure
+        if: failure() && github.event_name == 'push'
+        run: |
+          curl -X POST "${{ secrets.SRE_AGENT_WEBHOOK_URL }}/api/webhook/ci-failure" \
+            -H "Content-Type: application/json" \
+            -H "X-SRE-Secret: ${{ secrets.SRE_WEBHOOK_SECRET }}" \
+            -d '{
+              "repo_full_name": "${{ github.repository }}",
+              "base_branch": "${{ github.ref_name }}",
+              "commit_sha": "${{ github.sha }}"
+            }'
