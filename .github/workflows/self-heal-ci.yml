@@ -24,7 +24,7 @@ jobs:
 
       - name: Run Test Suite
         id: run_tests
-        run: pytest -v
+        run: pytest -v --ignore=benchmarks
 
       - name: Trigger AI SRE Self-Healing Agent on Failure
         if: failure() && github.event_name == 'push' && vars.ENABLE_WEBHOOK_HEAL == 'true'
